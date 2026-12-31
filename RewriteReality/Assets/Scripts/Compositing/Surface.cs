@@ -31,6 +31,9 @@ namespace RewriteReality
         [Range(0f, 1f)]
         [Tooltip("重ね合成時の不透明度（CornerPin の _Opacity としてブレンド）")]
         [SerializeField] float _opacity = 1f;
+        [Range(0f, 0.5f)]
+        [Tooltip("窓の縁ぼかし幅（窓の幅・高さに対する比率・0=ハードエッジ）")]
+        [SerializeField] float _feather = 0f;
 
         [Tooltip("この面に流し込む内容（Camera=ライブカメラ・既定）")]
         [SerializeField] ContentKind _content = ContentKind.Camera;
@@ -66,6 +69,7 @@ namespace RewriteReality
         public bool Enabled { get => _enabled; set => _enabled = value; }
         public bool Locked { get => _locked; set => _locked = value; }
         public float Opacity { get => _opacity; set => _opacity = Mathf.Clamp01(value); }
+        public float Feather { get => _feather; set => _feather = Mathf.Clamp(value, 0f, 0.5f); }
         public ContentKind Content { get => _content; set => _content = value; }
         public FitMode Fit { get => _fit; set => _fit = value; }
         public Vector2 ContentOffset { get => _contentOffset; set => _contentOffset = value; }

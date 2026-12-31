@@ -66,7 +66,7 @@ RewriteRealityProject/        ← git repo ルート
 - 実機未検証：#34 Grid/Bezier ワープ、#27b/c Song 通し・Hold-Loop、#36 Show 保存、#37 ライブラリ連動、#39〜#41
 - MIDI：実機コントローラでの確認と、ラーンの正式 UI 化（現状は `ControlHub` の ContextMenu）。代替検証＝`tools/control-test/`
 - UI 待ち：Show の Save/Load ボタン、トラックの Blend・クリップ fade
-- 未着手：#33 パペット pin、マスクのフェザリング、M8（性能・`.app`・VFX）、M9 深度カメラ
+- 未着手：#33 パペット pin、M8（性能・`.app`・VFX）、M9 深度カメラ
 - 将来関門：OpenCvSharp の macOS arm64 自前ビルド（LiveCv を使う場合のみ・`docs/12`）
 
 ## 守る決定事項
@@ -108,3 +108,5 @@ RewriteRealityProject/        ← git repo ルート
 - 進捗の詳細は `docs/13-progress-log.md` の末尾へ追記し、`CLAUDE.md` は現状とルールだけに保つ（毎回全文読み込まれるため）。
 - スクリーンショット（顔・室内が写る）や第三者ツールの付属文書、`.env` はコミットしない。
 - C# を変更したら確認する。クラウドでは `tools/compile-check/check.sh`（未準備なら先に `setup.sh`）。シーン・シェーダ・実行時の動作は Mac の Unity で確認する。
+- シーンを変えたら Unity のメニュー `RewriteReality/シーン点検`（配線漏れ・参照切れの検出）。`.app` は `RewriteReality/macOS アプリをビルド`（`Builds/`）。
+- 射影補間の頂点属性は **(u/w, v/w, 1/w)**（w＝`WarpMath.Project` の分母）。掛けると台形で絵が歪む。

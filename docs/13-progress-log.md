@@ -290,3 +290,8 @@
 - **動画クリップごとの四隅トラック切替（2026-12-31）**: `ClipAsset.track`（空＝既定ファイル）→ `TimelineVideoLayers.BaseTrackFile`
   → `Manager` → `BakedCornerSource.SetClipTrack`。起動時に事前読込。面ごとに固定トラックを使う場合は `_followClip` を OFF。
   base が無い間は直前のトラックのまま。Sonnet 実装・Opus レビュー。コンパイル 0 エラー・実機未確認。
+- **縁ぼかし・射影補間の修正・シーン点検／ビルド（2026-12-31）**: ①`Surface.Feather`（0〜0.5・Mask/Grid 共通・右 Inspector に行追加）。
+  窓座標を TEXCOORD1 で渡し、content の uv ではなく窓の縁を基準にぼかす。②**既存不具合の修正**：`Compositor` の Grid と
+  `OutputWarp` は uvq を (a*w, b*w, w) としており、四隅が台形だと絵が歪んでいた → (a/w, b/w, 1/w)。4 点ピンは移動後の四隅で
+  解き直す（`WarpMath.QuadInvW`）。③`Assets/Editor/`：`SceneCheck`（配線漏れ・参照切れ・Always Included 漏れ）と `BuildMac`
+  （点検 → ARM64 `.app`）。どちらもバッチ用 `RunBatch` あり。Sonnet 実装・Opus レビュー。コンパイル 0 エラー・**Unity 未確認**。

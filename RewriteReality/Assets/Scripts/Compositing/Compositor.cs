@@ -35,11 +35,12 @@ namespace RewriteReality
         // メッシュ位相プール（#34・改善②）: (vertsCols,vertsRows) ごとに Mesh＋頂点バッファをキャッシュして使い回す。
         // 複数 surface が Mask(制御解像度) と Grid(細分解像度) を混在させても位相ごとに引くので、
         // 毎フレームのメッシュ再構築（スラッシング）が起きない。位相は解像度が新規のときだけ構築する。
-        sealed class MeshEntry { public Mesh mesh; public Vector3[] verts; public Vector3[] uvq; }
+        sealed class MeshEntry { public Mesh mesh; public Vector3[] verts; public Vector3[] uvq; public Vector3[] edge; }
         readonly Dictionary<int, MeshEntry> _meshPool = new Dictionary<int, MeshEntry>();
 
         static readonly int MainTexID = Shader.PropertyToID("_MainTex");
         static readonly int OpacityID = Shader.PropertyToID("_Opacity");
+        static readonly int FeatherID = Shader.PropertyToID("_Feather");
 
         /// <summary>合成結果（EffectChain への入力）。</summary>
         public RenderTexture SceneTexture => _sceneRT;
@@ -102,7 +103,7 @@ namespace RewriteReality
             if (mat != null && camTex != null)
             {
                 EnsureWarpPoints(); // 組込み単一 surface の制御点を保証
-                DrawContent(camTex, corners, _warpPoints, _warpCols, _warpRows, mat, false, Vector2.zero, 1f, 1f, _bezier);
+                DrawContent(camTex, corners, _warpPoints, _warpCols, _warpRows, mat, false, Vector2.zero, 1f, 1f, _bezier, 0f);
             }
             return _sceneRT;
         }
@@ -140,7 +141,7 @@ namespace RewriteReality
                     var corners = surf.UpdateCorners(time);
                     bool mask = surf.Fit == Surface.FitMode.Mask;
                     DrawContent(content, corners, surf.WarpPoints, surf.WarpCols, surf.WarpRows, mat, mask,
-                                surf.ContentOffset, surf.ContentZoom, surf.Opacity, surf.BezierInterp);
+                                surf.ContentOffset, surf.ContentZoom, surf.Opacity, surf.BezierInterp, surf.Feather);
                 }
             }
             return _sceneRT;
@@ -159,7 +160,7 @@ namespace RewriteReality
         /// false なら Grid（Bezier 面へ射影で流し込む・<see cref="GridSubdiv"/> で細分化した滑らかメッシュ・#34）。
         /// </summary>
         void DrawContent(Texture content, in Corners corners, Vector2[] points, int cols, int rows, Material mat,
-                         bool mask, Vector2 contentOffset, float contentZoom, float opacity, bool bezier)
+                         bool mask, Vector2 contentOffset, float contentZoom, float opacity, bool bezier, float feather)
         {
             opacity *= 1f - corners.Hide;   // 追跡を見失った区間はフェードアウト（track.json の hide）
             if (opacity <= 0f) return;
@@ -179,6 +180,7 @@ namespace RewriteReality
             }
             mat.SetTexture(MainTexID, content);
             mat.SetFloat(OpacityID, opacity);
+            mat.SetFloat(FeatherID, feather);
 
             var prev = RenderTexture.active;
             RenderTexture.active = _sceneRT;
@@ -216,7 +218,7 @@ namespace RewriteReality
             mesh.MarkDynamic();
 
             int verts = cols * rows;
-            e = new MeshEntry { mesh = mesh, verts = new Vector3[verts], uvq = new Vector3[verts] };
+            e = new MeshEntry { mesh = mesh, verts = new Vector3[verts], uvq = new Vector3[verts], edge = new Vector3[verts] };
 
             int cells = (cols - 1) * (rows - 1);
             var tris = new int[cells * 6];
@@ -236,6 +238,7 @@ namespace RewriteReality
 
             mesh.SetVertices(e.verts);   // verts 個ぶんの頂点を確保（初期 0・以後 WriteMesh* で更新）
             mesh.SetUVs(0, e.uvq);
+            mesh.SetUVs(1, e.edge);
             mesh.SetTriangles(tris, 0);
             mesh.bounds = new Bounds(new Vector3(0.5f, 0.5f, 0f), new Vector3(10f, 10f, 10f));
             _meshPool[key] = e;
@@ -264,17 +267,28 @@ namespace RewriteReality
                     float u = (xp - 0.5f) * invZoom + 0.5f - contentOffset.x;
                     float v = (yp - 0.5f) * invZoom + 0.5f - contentOffset.y;
                     e.uvq[idx] = new Vector3(u, v, 1f);
+                    // 窓座標（3点以上は w=1。2×2 は下で射影補間用に上書き）
+                    e.edge[idx] = new Vector3((float)i / (cols - 1), (float)j / (rows - 1), 1f);
                 }
             }
+            if (cols == 2 && rows == 2) WriteQuad(e.verts, e.edge);
 
             e.mesh.SetVertices(e.verts);
             e.mesh.SetUVs(0, e.uvq);
+            e.mesh.SetUVs(1, e.edge);
+        }
+
+        /// <summary>2×2 の uvq 相当を最終 4 頂点から射影補間に書き直す（頂点順 0=左下 1=右下 2=左上 3=右上）。</summary>
+        static void WriteQuad(Vector3[] verts, Vector3[] dst)
+        {
+            WarpMath.QuadInvW(verts[0], verts[1], verts[2], verts[3], out var iw);
+            for (int k = 0; k < 4; k++) dst[k] = new Vector3((k & 1) * iw[k], (k >> 1) * iw[k], iw[k]);
         }
 
         /// <summary>
         /// Grid（Bezier 流し込み・#34）: parametric (a,b)∈[0,1]² を fc×fr に細分化。各頂点で制御グリッドを
         /// <see cref="WarpMath.SampleGridSmooth"/>（Catmull-Rom）評価して滑らかなローカル位置を得 → H で射影。
-        /// content UV = parametric × 同次分母 w'（frag で /q で perspective-correct）。制御点を動かすと折れ線でなく
+        /// content UV = parametric ÷ 同次分母 w'（frag で /q で perspective-correct）。制御点を動かすと折れ線でなく
         /// 滑らかな膨らみになる（MadMapper GridGenerator 手本）。2×2 は線形へ縮退（fc=cols・従来と同一）。
         /// </summary>
         void WriteMeshGrid(MeshEntry e, in Corners c, Vector2[] points, int cols, int rows, int fc, int fr, bool bezier)
@@ -291,12 +305,16 @@ namespace RewriteReality
                     Vector2 p = WarpMath.SampleGrid(points, cols, rows, a, b, bezier);   // 面上のローカル位置
                     WarpMath.Project(hmg, p.x, p.y, out float xp, out float yp, out float wp);
                     e.verts[idx] = new Vector3(xp, yp, 0f);
-                    e.uvq[idx]   = new Vector3(a * wp, b * wp, wp);
+                    float iw = 1f / wp;   // 画面上で線形なのは (a/w, b/w, 1/w)
+                    e.uvq[idx]   = new Vector3(a * iw, b * iw, iw);
+                    e.edge[idx]  = e.uvq[idx];
                 }
             }
+            if (fc == 2 && fr == 2) { WriteQuad(e.verts, e.uvq); WriteQuad(e.verts, e.edge); }   // pin 移動後の四隅で解き直す
 
             e.mesh.SetVertices(e.verts);
             e.mesh.SetUVs(0, e.uvq);
+            e.mesh.SetUVs(1, e.edge);
         }
 
         void ClearSceneRT()

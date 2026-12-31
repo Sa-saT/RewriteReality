@@ -13,6 +13,26 @@ namespace RewriteReality
         /// <summary>単位正方形→四隅 の射影係数。</summary>
         public struct Homography { public float a, b, c, d, e, f, g, h; }
 
+        /// <summary>
+        /// 画面上の最終四隅から、四角形 1 枚を射影正しく貼るための 1/w を頂点ごとに求める
+        /// （x=左下 y=右下 z=左上 w=右上）。uvq=(a/w, b/w, 1/w) とすれば pin を動かしても対角線で絵が折れない。
+        /// 四角形が退化していて解けないときは false（全頂点 1＝アフィン）。
+        /// </summary>
+        public static bool QuadInvW(Vector2 bl, Vector2 br, Vector2 tl, Vector2 tr, out Vector4 invW)
+        {
+            invW = Vector4.one;
+            var h = Solve(bl, br, tr, tl);
+            var r = Vector4.one;
+            for (int k = 0; k < 4; k++)
+            {
+                Project(h, k & 1, k >> 1, out _, out _, out float w);
+                if (!(w > 1e-5f) || float.IsInfinity(w)) return false;   // Project は w<=0 を 1e-5 に丸める
+                r[k] = 1f / w;
+            }
+            invW = r;
+            return true;
+        }
+
         /// <summary>四隅（正規化座標）から射影係数を解く。退化時はアフィン（平行四辺形）にフォールバック。</summary>
         public static Homography Solve(Vector2 bl, Vector2 br, Vector2 tr, Vector2 tl)
         {

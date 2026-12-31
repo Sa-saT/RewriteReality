@@ -238,8 +238,14 @@ namespace RewriteReality
                     WarpMath.Project(hmg, p.x, p.y, out float xp, out float yp, out float wp);
 
                     _verts[idx] = new Vector3(xp, yp, 0f);
-                    _uvq[idx]   = new Vector3(a * wp, b * wp, wp);
+                    float iw = 1f / wp;   // 画面上で線形なのは (a/w, b/w, 1/w)
+                    _uvq[idx]   = new Vector3(a * iw, b * iw, iw);
                 }
+            }
+            if (fc == 2 && fr == 2)   // 4 点ピン：pin 移動後の四隅で解き直す（対角線で折れない）
+            {
+                WarpMath.QuadInvW(_verts[0], _verts[1], _verts[2], _verts[3], out var q);
+                for (int k = 0; k < 4; k++) _uvq[k] = new Vector3((k & 1) * q[k], (k >> 1) * q[k], q[k]);
             }
 
             _mesh.SetVertices(_verts);

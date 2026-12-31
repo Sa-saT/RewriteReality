@@ -2538,6 +2538,7 @@ namespace RewriteReality
             AddSectionLabel("Surface", Badge(s.Name, "rr-badge--selection"));
             AddInfoRow("Grid", $"{s.WarpCols}×{s.WarpRows}");
             AddSliderRow("Opacity", s.Opacity, 0f, 1f, "", live, v => s.Opacity = v);
+            AddSliderRow("Feather", s.Feather, 0f, 0.5f, "", live, v => s.Feather = v);
 
             AddFitModeRow(s);
 
