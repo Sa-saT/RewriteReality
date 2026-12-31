@@ -142,12 +142,14 @@
 
 1. `Main.unity` に `TimelineAudioMixer` / `TimelineVideoLayers` を配置し、`Manager._layers` を配線。`_library` にクリップ登録
    （レイヤー使用時は旧 `SourceVideo` の clip を空に）。
-2. 実機確認：Short 同時押しの重なり・音声トラック複数の同時再生・Master Speed＝映像だけ（音は等速）。
+   ✅ 2026-12-31 配線済（YAML 直編集・参照切れなしを確認、**Unity エディタでは未確認**）。`_library`＝`IMG_0016`（動画）/
+   `test_reactive`（音）。確認用に `Seq 01`＝VID×2（VID 2 は 10〜30 秒に Screen 50%）＋AUD×2（AUD 2 は 5.5 秒・13.5 秒〜）、
+   `Short A`=Q / `Short B`=W を登録。2 つの Short は同じ動画なので、同時押しの確認時は片方を別クリップへ差し替える。
+2. 実機確認（確認中は `MicInput` を無効に＝ハウリング/HFP 回避。停止中は黒画面があり得るので ▶ を押して見る）：Short 同時押しの重なり・音声トラック複数の同時再生・Master Speed＝映像だけ（音は等速）。
 3. 問題なければ `feat/m13-layers-mix` を main へマージ＋push。
 4. ClaudeDesign 単独版の閉鎖（2026-12-14）前に、移行先の決定とリモート `templates/`・`components/`・`tokens/` のローカル保全。
 
 ## 保留（このバッチではやらない）
 
 - Track Inspector の Blend セグメント・クリップ fade ハンドルなどの **UI**（ClaudeDesign ハンドオフ待ち・移行先は B10）。
-- `Main.unity` への `TimelineAudioMixer` / `TimelineVideoLayers` 配置・`_library` 登録（ユーザー側）。
 - M8（性能計測・.app ビルド）／MIDI 実機検証／#33 パペット pin／M3 の四隅ベイク・ツール。

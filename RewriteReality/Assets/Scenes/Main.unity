@@ -204,6 +204,7 @@ MonoBehaviour:
   _audio: {fileID: 1427075338}
   _output: {fileID: 1074070486}
   _surfaces: {fileID: 203153260}
+  _layers: {fileID: 1700000014}
   _control: {fileID: 0}
 --- !u!4 &126582639
 Transform:
@@ -680,7 +681,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 69a50d30c256c433ba61a37bc0b8237e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _clip: {fileID: 32900000, guid: 93c5c6ec7be084b7c830277734597d90, type: 3}
+  _clip: {fileID: 0}
   _targetTexture: {fileID: 8400000, guid: 5723329c5855f43ffa70472916b5c22a, type: 2}
   _loop: 1
   _speed: 1
@@ -1380,6 +1381,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1700000012}
   - component: {fileID: 1700000011}
+  - component: {fileID: 1700000013}
+  - component: {fileID: 1700000014}
   m_Layer: 0
   m_Name: Timeline
   m_TagString: Untagged
@@ -1399,12 +1402,123 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b2376b228ac0d42af9185327ba22c093, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _sequences: []
+  _sequences:
+  - name: Seq 01
+    length: 60
+    tracks:
+    - name: VID 1
+      kind: 0
+      enabled: 1
+      opacity: 1
+      blend: 0
+      muted: 0
+      volume: 1
+      clips:
+      - name: BASE
+        start: 0
+        duration: 60
+        sourceId: IMG_0016
+        fadeIn: 0
+        fadeOut: 0
+    - name: VID 2
+      kind: 0
+      enabled: 1
+      opacity: 0.5
+      blend: 2
+      muted: 0
+      volume: 1
+      clips:
+      - name: OVERLAY
+        start: 10
+        duration: 20
+        sourceId: IMG_0016
+        fadeIn: 2
+        fadeOut: 2
+    - name: AUD 1
+      kind: 1
+      enabled: 1
+      opacity: 1
+      blend: 0
+      muted: 0
+      volume: 0.8
+      clips:
+      - name: LOOP 1
+        start: 0
+        duration: 4
+        sourceId: test_reactive
+        fadeIn: 0
+        fadeOut: 0
+      - name: LOOP 2
+        start: 4
+        duration: 4
+        sourceId: test_reactive
+        fadeIn: 0
+        fadeOut: 0
+      - name: LOOP 3
+        start: 8
+        duration: 4
+        sourceId: test_reactive
+        fadeIn: 0
+        fadeOut: 0
+      - name: LOOP 4
+        start: 12
+        duration: 4
+        sourceId: test_reactive
+        fadeIn: 0
+        fadeOut: 0
+      - name: LOOP 5
+        start: 16
+        duration: 4
+        sourceId: test_reactive
+        fadeIn: 0
+        fadeOut: 0
+    - name: AUD 2
+      kind: 1
+      enabled: 1
+      opacity: 1
+      blend: 0
+      muted: 0
+      volume: 0.5
+      clips:
+      - name: SFX 1
+        start: 5.5
+        duration: 4
+        sourceId: test_reactive
+        fadeIn: 0.5
+        fadeOut: 0.5
+      - name: SFX 2
+        start: 13.5
+        duration: 4
+        sourceId: test_reactive
+        fadeIn: 0.5
+        fadeOut: 0.5
   _activeSequence: 0
   _loop: 1
   _playOnStart: 0
   _rate: 1
-  _shorts: []
+  _shorts:
+  - name: Short A
+    key: Q
+    pad: 0
+    holdLoop: 1
+    clip:
+      name: SHORT 1
+      start: 0
+      duration: 8
+      sourceId: IMG_0016
+      fadeIn: 0
+      fadeOut: 0
+  - name: Short B
+    key: W
+    pad: 1
+    holdLoop: 1
+    clip:
+      name: SHORT 2
+      start: 0
+      duration: 8
+      sourceId: IMG_0016
+      fadeIn: 0
+      fadeOut: 0
   _activeShort: 0
   _songs: []
   _activeSongIndex: 0
@@ -1412,7 +1526,47 @@ MonoBehaviour:
   _autoSaveOnQuit: 0
   _videoSink: {fileID: 0}
   _audioSink: {fileID: 0}
-  _library: []
+  _library:
+  - id: IMG_0016
+    video: {fileID: 32900000, guid: 93c5c6ec7be084b7c830277734597d90, type: 3}
+    audio: {fileID: 0}
+  - id: test_reactive
+    video: {fileID: 0}
+    audio: {fileID: 8300000, guid: e1a13381b8cd641048c754c86e08cbee, type: 3}
+--- !u!114 &1700000013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1700000010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c3e91a4b5d84f02a6e1c8d09b2f4a37, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _timeline: {fileID: 1700000011}
+  _maxVoices: 8
+  _driftThreshold: 0.12
+  _gainSlew: 12
+--- !u!114 &1700000014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1700000010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c41e7a52b9d84f60a3175e8d2b6c9f04, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _timeline: {fileID: 1700000011}
+  _maxSequenceLayers: 4
+  _maxShortLayers: 8
+  _resolution: {x: 1920, y: 1080}
+  _shortsAfterEffects: 0
+  _driftThreshold: 0.15
 --- !u!4 &1700000012
 Transform:
   m_ObjectHideFlags: 0
