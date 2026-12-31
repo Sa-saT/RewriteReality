@@ -66,7 +66,7 @@ RewriteRealityProject/        ← git repo ルート
 - 実機未検証：#34 Grid/Bezier ワープ、#27b/c Song 通し・Hold-Loop、#36 Show 保存、#37 ライブラリ連動、#39〜#41
 - MIDI：実機コントローラでの確認と、ラーンの正式 UI 化（現状は `ControlHub` の ContextMenu）。代替検証＝`tools/control-test/`
 - UI 待ち：Show の Save/Load ボタン、トラックの Blend・クリップ fade
-- 未着手：#33 パペット pin、マスクのフェザリング、動画クリップごとの `track.json` 切替、M8（性能・`.app`・VFX）、M9 深度カメラ
+- 未着手：#33 パペット pin、マスクのフェザリング、M8（性能・`.app`・VFX）、M9 深度カメラ
 - 将来関門：OpenCvSharp の macOS arm64 自前ビルド（LiveCv を使う場合のみ・`docs/12`）
 
 ## 守る決定事項

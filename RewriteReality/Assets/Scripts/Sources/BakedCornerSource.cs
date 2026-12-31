@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
@@ -16,8 +17,15 @@ namespace RewriteReality
         [Tooltip("フレーム間を線形補間する（false なら最近傍フレーム）")]
         [SerializeField] bool _interpolate = true;
 
+        [Tooltip("ON=再生中クリップの track に切替。面ごとに固定トラックを使うなら OFF")]
+        [SerializeField] bool _followClip = true;
+
         TrackData _track;
         bool _loaded;
+        string _currentFile;
+
+        // ファイル名 → 読み込み結果（失敗も空データとして保持＝再読込・再警告しない）
+        readonly Dictionary<string, TrackData> _cache = new Dictionary<string, TrackData>();
 
         // --- track.json のスキーマ（JsonUtility 対応・配列のみ） ---
         [Serializable]
@@ -37,30 +45,61 @@ namespace RewriteReality
             public Frame[] frames;
         }
 
-        void Awake() => Load();
+        void Awake() => Use(_trackFileName);
 
-        void Load()
+        /// <summary>再生中クリップのトラックへ切替（null/空は既定ファイル）。_followClip が OFF なら無視。</summary>
+        public void SetClipTrack(string fileName)
         {
-            string path = Path.Combine(Application.streamingAssetsPath, _trackFileName);
+            if (!_followClip) return;
+            Use(string.IsNullOrEmpty(fileName) ? _trackFileName : fileName);
+        }
+
+        /// <summary>切替時のディスク読み込みを避けるため、先にキャッシュへ読んでおく。</summary>
+        public void Preload(string fileName)
+        {
+            if (string.IsNullOrEmpty(fileName)) return;
+            Fetch(fileName);
+        }
+
+        void Use(string fileName)
+        {
+            if (fileName == _currentFile) return;
+            _currentFile = fileName;
+            _track = Fetch(fileName);
+            _loaded = IsValid(_track);
+        }
+
+        static bool IsValid(in TrackData t) => t.frames != null && t.frames.Length > 0 && t.fps > 0f;
+
+        TrackData Fetch(string fileName)
+        {
+            if (_cache.TryGetValue(fileName, out var data)) return data;
+            data = Load(fileName);
+            _cache[fileName] = data;
+            return data;
+        }
+
+        static TrackData Load(string fileName)
+        {
+            string path = Path.Combine(Application.streamingAssetsPath, fileName);
             if (!File.Exists(path))
             {
                 Debug.LogWarning($"[BakedCornerSource] track ファイルが見つかりません: {path}");
-                _loaded = false;
-                return;
+                return default;
             }
 
             try
             {
                 string json = File.ReadAllText(path);
-                _track = JsonUtility.FromJson<TrackData>(json);
-                _loaded = _track.frames != null && _track.frames.Length > 0 && _track.fps > 0f;
-                if (!_loaded)
+                var data = JsonUtility.FromJson<TrackData>(json);
+                if (!IsValid(data))
                     Debug.LogWarning("[BakedCornerSource] track データが空、または fps が不正です。");
+                return data;
             }
             catch (Exception e)
             {
                 Debug.LogError($"[BakedCornerSource] track の読み込みに失敗: {e.Message}");
-                _loaded = false;
+                return default;
             }
         }
 

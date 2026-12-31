@@ -41,6 +41,7 @@ namespace RewriteReality
             public VideoPlayer vp;
             public RenderTexture rt;
             public VideoClip clip;
+            public string trackFile = ""; // クリップの四隅トラック（Sequence スロットのみ）
             public bool active;          // 直近フレームで「再生すべき」と判定されたか（復帰時の頭出し判定用）
             public bool playing;         // Play/Pause の意図（差分ガード）
             public float speed = 1f;
@@ -66,6 +67,7 @@ namespace RewriteReality
         int _seenShortsVersion = int.MinValue;
         bool _hasBase;
         double _baseTime;
+        string _baseTrackFile = "";
         Texture _baseTex;
 
         /// <summary>下から重ねた結果の base（HasBase==false のときは null）。</summary>
@@ -74,6 +76,8 @@ namespace RewriteReality
         public bool HasBase => _hasBase;
         /// <summary>最下段の有効レイヤーの VideoPlayer.time（四隅追従の時刻元・無ければ 0）。</summary>
         public double BaseTime => _baseTime;
+        /// <summary>最下段の有効レイヤーのクリップの四隅トラック（無ければ ""）。</summary>
+        public string BaseTrackFile => _baseTrackFile;
         /// <summary>true＝Short を Global エフェクトの後に重ねる。</summary>
         public bool ShortsAfterEffects => _shortsAfterEffects;
 
@@ -145,6 +149,7 @@ namespace RewriteReality
             _hasBase = false;
             _baseTex = null;
             _baseTime = 0d;
+            _baseTrackFile = "";
             if (_timeline == null || _seq == null || !isActiveAndEnabled) return;
 
             if (_seenShortsVersion != _timeline.ShortsVersion)
@@ -203,6 +208,7 @@ namespace RewriteReality
             s.active = true;
             s.opacity = opacity;
             s.blend = (int)tr.blend;
+            s.trackFile = _timeline.ResolveTrackFile(c.sourceId);
 
             if (s.loop) { s.loop = false; s.vp.isLooping = false; }
 
@@ -251,6 +257,7 @@ namespace RewriteReality
                 {
                     // 最下段の有効層＝下地。opacity==1 なら RT をそのまま使う（Blit 不要）。無ければ黒の上に載せる。
                     _baseTime = s.vp.time;
+                    _baseTrackFile = s.trackFile;
                     if (opacity >= 1f - MinOpacity) { cur = s.rt; continue; }
                     Blend(s.rt, Texture2D.blackTexture, dst, opacity, 0);
                     cur = dst;

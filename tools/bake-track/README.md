@@ -21,6 +21,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt      # 初回
 - iPhone などの**可変フレームレート**にも対応（実時刻で追跡し、60fps の等間隔に並べ直す）。
 - `--max-gap`（0.25 秒）までの見失いは補間、それ以上は `hide` を書いて Unity 側でフェードアウトする。
 - 追跡の開始を遅らせるときは `--start 秒`（それ以前は非表示）。ゆれが残るなら `--smooth 0.06` など。
-- `track.json` は 1 本だけなので、対応するのは**最下段の動画クリップ 1 本**。複数の動画には未対応。
+- 動画が複数あるときは、動画ごとに別名で書き出し（例 `clipA.track.json`）、`ShowTimeline` の `_library` の **Track** にその
+  ファイル名を入れる。最下段のクリップに合わせて自動で切り替わる（空なら既定の `track.json`）。
 
 動作確認：`python test_bake.py`（正解の分かる合成動画で誤差を測る・要 ffmpeg・約 15 秒）。

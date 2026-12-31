@@ -287,3 +287,6 @@
   可変フレームレート対応、対称ガウス平滑化）を追加。`track.json` に `hide` を足し、`Corners.Hide` → `Compositor` の不透明度で
   フェード（`docs/08`・`11` は実装済み扱いだったがコードに無かった）。合成動画での誤差＝平面追跡 平均 0.91px／ArUco 0.18px
   （1280×720）。C# はコンパイル 0 エラー。**実素材・Unity 実機は未確認**。
+- **動画クリップごとの四隅トラック切替（2026-12-31）**: `ClipAsset.track`（空＝既定ファイル）→ `TimelineVideoLayers.BaseTrackFile`
+  → `Manager` → `BakedCornerSource.SetClipTrack`。起動時に事前読込。面ごとに固定トラックを使う場合は `_followClip` を OFF。
+  base が無い間は直前のトラックのまま。Sonnet 実装・Opus レビュー。コンパイル 0 エラー・実機未確認。

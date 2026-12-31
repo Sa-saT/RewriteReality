@@ -118,6 +118,8 @@ namespace RewriteReality
             public string id = "";
             public VideoClip video;
             public AudioClip audio;
+            [Tooltip("四隅トラック JSON（StreamingAssets からの相対パス）。空なら BakedCornerSource の既定ファイル")]
+            public string track = "";
         }
 
         /// <summary>Sequence/Short/Song バンクの永続化スナップショット（#36・JsonUtility 往復）。
@@ -283,6 +285,18 @@ namespace RewriteReality
                 if (a != null && a.id == sourceId) return a.video;
             }
             return null;
+        }
+
+        /// <summary>sourceId → 四隅トラックのファイル名（ライブラリ解決・未登録/未指定は ""）。</summary>
+        public string ResolveTrackFile(string sourceId)
+        {
+            if (string.IsNullOrEmpty(sourceId) || _library == null) return "";
+            for (int i = 0; i < _library.Count; i++)
+            {
+                var a = _library[i];
+                if (a != null && a.id == sourceId) return a.track ?? "";
+            }
+            return "";
         }
 
         /// <summary>sourceId → AudioClip（ライブラリ解決・未登録は null）。</summary>

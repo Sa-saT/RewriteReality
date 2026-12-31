@@ -35,6 +35,7 @@ namespace RewriteReality
 
         ICornerSource _cornerSource;
         Corners _lastCorners = Corners.FullFrame;
+        BakedCornerSource[] _bakedSources;   // クリップ別トラック切替の対象（Awake で収集）
 
         // 出力直前の Master / Fade to Black 段（プレーンクラス＝シーン配線不要・#38）
         readonly MasterOut _masterOut = new MasterOut();
@@ -48,6 +49,21 @@ namespace RewriteReality
             if (_cornerSourceBehaviour != null && _cornerSource == null)
                 Debug.LogError($"[Manager] {_cornerSourceBehaviour.GetType().Name} は ICornerSource を実装していません。");
             if (_control == null) _control = FindFirstObjectByType<ControlHub>();
+            _bakedSources = FindObjectsByType<BakedCornerSource>(FindObjectsSortMode.None);
+        }
+
+        void Start()
+        {
+            // クリップ別の四隅トラックを事前読込（切替時のディスク読み込みを避ける）
+            if (_layers == null) return;
+            var timeline = FindFirstObjectByType<ShowTimeline>();
+            if (timeline == null) return;
+            for (int i = 0; i < timeline.LibraryCount; i++)
+            {
+                var item = timeline.GetLibraryItem(i);
+                if (item == null || string.IsNullOrEmpty(item.track)) continue;
+                for (int k = 0; k < _bakedSources.Length; k++) _bakedSources[k].Preload(item.track);
+            }
         }
 
         void OnDestroy() => _masterOut.Dispose();
@@ -74,6 +90,10 @@ namespace RewriteReality
                 // 旧 SourceVideo の無関係な映像へフォールバックさせない（docs/07b §3.5.3・#41 レビュー修正）。
                 baseTex = _layers.HasBase ? _layers.BaseTexture : null;
                 time = _layers.BaseTime;
+                // 最下段クリップの四隅トラックへ切替（base が無い間は直前のトラックのまま）
+                if (_layers.HasBase)
+                    for (int i = 0; i < _bakedSources.Length; i++)
+                        if (_bakedSources[i] != null) _bakedSources[i].SetClipTrack(_layers.BaseTrackFile);
             }
             var camTex  = _camera != null ? _camera.Texture : null;
 
