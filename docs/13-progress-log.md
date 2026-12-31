@@ -295,3 +295,10 @@
   `OutputWarp` は uvq を (a*w, b*w, w) としており、四隅が台形だと絵が歪んでいた → (a/w, b/w, 1/w)。4 点ピンは移動後の四隅で
   解き直す（`WarpMath.QuadInvW`）。③`Assets/Editor/`：`SceneCheck`（配線漏れ・参照切れ・Always Included 漏れ）と `BuildMac`
   （点検 → ARM64 `.app`）。どちらもバッチ用 `RunBatch` あり。Sonnet 実装・Opus レビュー。コンパイル 0 エラー・**Unity 未確認**。
+- **初回の実機確認と修正（2026-12-31）**: Unity ライセンス復旧。シーン点検 NG 0。ユーザーが実機で映像の再生を確認。
+  ①停止中にプレビューが半透明の灰色（背後のカラーバーが透ける）→ `TimelineVideoLayers`：最初の 1 コマが出るまでだけ再生して止め、
+  再生ヘッド位置の絵を出す。未描画の RT は合成しない（`HasFrame`）。macOS では一度も再生していない VideoPlayer は
+  Prepare／シーク／StepForward だけでは描かれない。②カメラ 0 番が OBS 仮想カメラで待機ロゴが出る → `SourceCamera`：
+  `Device Name`（既定 "FaceTime"）→ 番号 → 最初の実カメラの順。仮想カメラは名前で指定したときだけ使う。
+  複製プロジェクトのバッチ再生で、停止・停止中シーク・再生・一時停止の表示とカメラの選択を確認（カメラ映像の表示は未確認）。
+  AVFoundation の channel layout 警告は iPhone 動画の 4ch 空間オーディオによるもので、映像には無関係。

@@ -42,6 +42,7 @@ namespace RewriteReality
             public RenderTexture rt;
             public VideoClip clip;
             public string trackFile = ""; // クリップの四隅トラック（Sequence スロットのみ）
+            public bool priming;         // 停止中に最初の 1 コマを出すための一時再生中
             public bool active;          // 直近フレームで「再生すべき」と判定されたか（復帰時の頭出し判定用）
             public bool playing;         // Play/Pause の意図（差分ガード）
             public float speed = 1f;
@@ -202,6 +203,7 @@ namespace RewriteReality
                 s.clip = asset;
                 s.playing = false;      // clip 差し替えで VideoPlayer は停止する → 下の SetPlaying で再 Play
                 s.vp.Prepare();         // 一時停止中（Rate≈0）でも最初のフレームが出るよう準備
+                s.priming = false;
                 needSeek = true;
             }
             if (!s.active || resync) needSeek = true;   // 非活性からの復帰・不連続ジャンプは頭出し
@@ -232,8 +234,16 @@ namespace RewriteReality
                 s.noDriftUntil = UnityEngine.Time.unscaledTime + SeekCooldown;
             }
 
-            SetPlaying(s, !frozen);
+            // Prepare だけでは RT に何も描かれず、停止中のシークも効かない（macOS で確認）。
+            // 停止中は最初の 1 コマが出るまでだけ再生し、出たら止めて再生ヘッドの位置へ合わせる。
+            bool prime = frozen && !HasFrame(s);
+            SetPlaying(s, !frozen || prime);
+            if (s.priming && frozen && !prime) s.vp.time = target;
+            s.priming = prime;
         }
+
+        // 準備済みで、RT に少なくとも 1 コマ描かれているか（未描画の RT は半透明の灰色なので合成しない）。
+        static bool HasFrame(Slot s) => s.vp.isPrepared && s.vp.frame >= 0;
 
         void Composite(ShowTimeline.Sequence seq)
         {
@@ -248,7 +258,7 @@ namespace RewriteReality
                 var tr = seq.tracks[k];
                 if (tr == null || tr.kind != ShowTimeline.TrackKind.Video) continue;
                 var s = _seq[slotIdx++];
-                if (!s.active || !s.vp.isPrepared) continue;
+                if (!s.active || !HasFrame(s)) continue;
 
                 float opacity = s.opacity;
                 if (opacity < MinOpacity) continue;
@@ -388,7 +398,7 @@ namespace RewriteReality
                 int si = _timeline.GetHeldShortIndex(k);
                 if (si < 0 || si >= _shortSlotOf.Length || _shortSlotOf[si] < 0) continue;
                 var s = _shorts[_shortSlotOf[si]];
-                if (s.clip == null || !s.vp.isPrepared) continue;
+                if (s.clip == null || !HasFrame(s)) continue;
 
                 if (dst == null) { EnsureShortRTs(scene); dst = _spA; }
                 Blend(s.rt, cur, dst, 1f, 0);
