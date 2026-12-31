@@ -56,14 +56,11 @@ RewriteRealityProject/        ← git repo ルート
 実装済み＝M0〜M2・M4〜M7・M10・M11 と、M12/M13 のコア（タイムライン・複数音声ミックス・映像レイヤー合成）。
 経緯・検証状況の詳細は **`docs/13-progress-log.md`**、タスク一覧は `docs/11`、ロードマップは `docs/08`。
 
-**次の一手**（手順＝`docs/tasks-next-sonnet-2.md` の「次回セッションの先頭で実施」）
-1. Mac で実機確認：Short 同時押しの重なり／複数音声の同時再生／Master Speed が映像だけに効くこと
-2. `tools/bake-track/` で実素材の四隅をベイクし、カメラ映像が追従することを確認
-3. 問題なければ `feat/m13-layers-mix` 系を main へマージ
-4. ClaudeDesign 単独版（2026-12-14 閉鎖予定だった）の移行先決定と、リモート資産のローカル保全
+**次の一手**＝`docs/tasks-next-3.md`（上から順に。先頭は A＝main へのマージと残りの目視、次に B＝実素材の四隅ベイク）
 
 **未検証・残課題**
-- 実機未検証：#34 Grid/Bezier ワープ、#27b/c Song 通し・Hold-Loop、#36 Show 保存、#37 ライブラリ連動、#39〜#41
+- 実機確認済み：映像の重なり、Short 同時押し、Master Speed（映像だけに効く）
+- 実機未検証：#34 Grid/Bezier ワープ、縁ぼかし、四隅の追従、#27b/c Song 通し・Hold-Loop、#36 Show 保存、#37 ライブラリ連動、`.app` ビルド
 - MIDI：実機コントローラでの確認と、ラーンの正式 UI 化（現状は `ControlHub` の ContextMenu）。代替検証＝`tools/control-test/`
 - UI 待ち：Show の Save/Load ボタン、トラックの Blend・クリップ fade
 - 未着手：#33 パペット pin、M8（性能・`.app`・VFX）、M9 深度カメラ

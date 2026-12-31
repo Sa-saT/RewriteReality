@@ -28,6 +28,7 @@ RewriteReality（リアルタイム・カメラ埋め込み VJ アプリ／Unity
 
 | ファイル | 内容 |
 |---|---|
+| [tasks-next-3.md](tasks-next-3.md) | **次回以降のタスク（最新・ここから始める）** |
 | [tasks-next-sonnet.md](tasks-next-sonnet.md) | #28a/#28b/#36/#37 のタスク指示（2026-07-20 に全完了・commit 付き） |
 | [design-sync/](design-sync/) | ClaudeDesign（`RewriteReality Design System`）のローカルミラーと移植メモ |
 
