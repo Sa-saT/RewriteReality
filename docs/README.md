@@ -37,6 +37,7 @@ RewriteReality（リアルタイム・カメラ埋め込み VJ アプリ／Unity
 |---|---|
 | [M0-test-procedure.md](M0-test-procedure.md) | M0 動作確認手順（VideoPlayer / WebCamTexture / Syphon / NDI・実機メモ） |
 | [M38-scene-preset-procedure.md](M38-scene-preset-procedure.md) | #38 シーン（プリセット）操作手順（Master/Fade・SceneBank 配置・発火・保存2系統・OSC） |
+| [`../tools/compile-check/README.md`](../tools/compile-check/README.md) | Unity 無しの C# コンパイル確認（クラウド用） |
 | [`../tools/control-test/README.md`](../tools/control-test/README.md) | MIDI(IAC 仮想バス)/OSC の実機確認手順（ハードウェア不要・#M7） |
 
 ## 関連（リポジトリ直下）

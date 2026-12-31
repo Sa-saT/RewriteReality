@@ -96,3 +96,4 @@ RewriteRealityProject/        ← git repo ルート
 - 全処理は RenderTexture（GPU）上で完結。CV へ渡すのは縮小フレームのみ。
 - 進捗の詳細は `docs/13-progress-log.md` の末尾へ追記し、`CLAUDE.md` は現状とルールだけに保つ（毎回全文読み込まれるため）。
 - スクリーンショット（顔・室内が写る）や第三者ツールの付属文書、`.env` はコミットしない。
+- C# を変更したら確認する。クラウドでは `tools/compile-check/check.sh`（未準備なら先に `setup.sh`）。シーン・シェーダ・実行時の動作は Mac の Unity で確認する。

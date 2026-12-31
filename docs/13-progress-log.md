@@ -281,3 +281,5 @@
   `Manager._layers` を接続。`_library`（`IMG_0016`・`test_reactive`）と確認用の `Seq 01`・`Short A`(Q)・`Short B`(W) を登録、
   旧 `SourceVideo` の clip は空にした。YAML 直編集で、参照切れなしを確認。**Unity エディタ/実機は未確認**。
   確認手順＝`docs/tasks-next-sonnet-2.md`「次回セッションの先頭で実施」。
+- **クラウドでのコンパイル確認（2026-12-31）**: `tools/compile-check/` を追加。Unity 6000.0.33f1 の実参照 DLL に対し、
+  ビルド用・エディタ用の 2 通りで **エラー 0**（警告 32）を確認。#39〜#41 と `Main.unity` 配線後の C# も対象。実行時の動作は未確認。
