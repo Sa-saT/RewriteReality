@@ -110,4 +110,10 @@ InitTestScene*.unity*
 
 # ===== ローカル専用（公開しない：顔・室内が写るスクショ／第三者ツールの付属文書） =====
 err-images/
+スクリーンショット*
+スクショ*
+Screenshot*.png
+Screen Shot*.png
+画面収録*
+Screen Recording*
 Unity Patcher */
