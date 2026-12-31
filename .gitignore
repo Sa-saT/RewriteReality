@@ -117,3 +117,8 @@ Screen Shot*.png
 画面収録*
 Screen Recording*
 Unity Patcher */
+
+# 四隅ベイクの作業物
+tools/bake-track/.venv/
+tools/bake-track/*.mp4
+__pycache__/

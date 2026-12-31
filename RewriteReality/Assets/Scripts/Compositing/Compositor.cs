@@ -161,6 +161,9 @@ namespace RewriteReality
         void DrawContent(Texture content, in Corners corners, Vector2[] points, int cols, int rows, Material mat,
                          bool mask, Vector2 contentOffset, float contentZoom, float opacity, bool bezier)
         {
+            opacity *= 1f - corners.Hide;   // 追跡を見失った区間はフェードアウト（track.json の hide）
+            if (opacity <= 0f) return;
+
             MeshEntry e;
             if (mask)
             {

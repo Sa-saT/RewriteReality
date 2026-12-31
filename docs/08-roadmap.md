@@ -26,7 +26,7 @@
 
 ## M3. トラッキング（初期＝方式C＝ベイク。実行時 CV は将来オプション）
 - [x] `ICornerSource` IF ＋ `BakedCornerSource`（`track.json` 読込）
-- [ ] オフラインで四隅をベイク（Python OpenCV / Mocha）→ `track.json` 出力
+- [x] オフラインで四隅をベイク（Python OpenCV / Mocha）→ `track.json` 出力 ＝ `tools/bake-track/`
 - [x] 四隅 → 合成へ接続、平滑化 ＆ `visible:false` 時のフェード
 - [ ] （将来・ライブ実景時のみ）`LiveCvCornerSource`: OpenCvSharp で ArUco 検出
       （ワーカースレッド + AsyncGPUReadback）→ ホモグラフィ/KLT。ここで初めて arm64 ビルドに着手

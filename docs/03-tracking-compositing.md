@@ -44,12 +44,13 @@ public interface ICornerSource { bool TryGetCorners(out Corners c); }
 
 `track.json`（正規化座標・出力解像度非依存）:
 ```json
-{ "fps": 30, "frames": [
-  { "i": 0, "visible": true,  "quad": [[x,y],[x,y],[x,y],[x,y]] },
-  { "i": 1, "visible": false, "quad": null }
+{ "fps": 60, "frames": [
+  { "bl": [x,y], "br": [x,y], "tr": [x,y], "tl": [x,y] },
+  { "bl": [x,y], "br": [x,y], "tr": [x,y], "tl": [x,y], "hide": 1.0 }
 ]}
 ```
-`visible:false` は下記「ロスト対策」（フェード）にそのまま接続。
+座標は左下原点の 0..1。`hide`（0=表示・省略時／1=非表示）は見失い区間のフェードで、`Corners.Hide` を経て
+`Compositor` が不透明度に掛ける。書き出しは **`tools/bake-track/`**（平面追跡／ArUco・可変フレームレート対応・平滑化込み）。
 
 > **使い分け**: 埋め込み先がベース動画内（事前確定）なら **方式C で完結**し arm64 を回避。
 > 将来「ライブの実景/プロジェクタ越しの実景にリアルタイムで貼る」要件が出た時のみ、

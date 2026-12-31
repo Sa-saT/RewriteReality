@@ -12,6 +12,8 @@ namespace RewriteReality
         public Vector2 BottomRight;
         public Vector2 TopRight;
         public Vector2 TopLeft;
+        /// <summary>隠し具合（0=表示・1=非表示）。追跡を見失った区間のフェードに使う（既定 0＝従来どおり）。</summary>
+        public float Hide;
 
         /// <summary>フレーム全面を覆う既定の四隅。</summary>
         public static Corners FullFrame => new Corners

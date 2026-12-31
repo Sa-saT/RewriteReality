@@ -58,14 +58,15 @@ RewriteRealityProject/        ← git repo ルート
 
 **次の一手**（手順＝`docs/tasks-next-sonnet-2.md` の「次回セッションの先頭で実施」）
 1. Mac で実機確認：Short 同時押しの重なり／複数音声の同時再生／Master Speed が映像だけに効くこと
-2. 問題なければ `feat/m13-layers-mix` 系を main へマージ
-3. ClaudeDesign 単独版（2026-12-14 閉鎖予定だった）の移行先決定と、リモート資産のローカル保全
+2. `tools/bake-track/` で実素材の四隅をベイクし、カメラ映像が追従することを確認
+3. 問題なければ `feat/m13-layers-mix` 系を main へマージ
+4. ClaudeDesign 単独版（2026-12-14 閉鎖予定だった）の移行先決定と、リモート資産のローカル保全
 
 **未検証・残課題**
 - 実機未検証：#34 Grid/Bezier ワープ、#27b/c Song 通し・Hold-Loop、#36 Show 保存、#37 ライブラリ連動、#39〜#41
 - MIDI：実機コントローラでの確認と、ラーンの正式 UI 化（現状は `ControlHub` の ContextMenu）。代替検証＝`tools/control-test/`
 - UI 待ち：Show の Save/Load ボタン、トラックの Blend・クリップ fade
-- 未着手：#33 パペット pin、マスクのフェザリング、M3 の四隅ベイク・ツール、M8（性能・`.app`・VFX）、M9 深度カメラ
+- 未着手：#33 パペット pin、マスクのフェザリング、動画クリップごとの `track.json` 切替、M8（性能・`.app`・VFX）、M9 深度カメラ
 - 将来関門：OpenCvSharp の macOS arm64 自前ビルド（LiveCv を使う場合のみ・`docs/12`）
 
 ## 守る決定事項
@@ -85,7 +86,7 @@ RewriteRealityProject/        ← git repo ルート
 - エディタで音を確認するときは **`MicInput` を無効**に（Bluetooth が HFP に落ちてピッチが変わる・ハウリングする）。
 - `TimelineVideoLayers` 有効時、base はタイムライン側が正。`_library` 未登録・下段クリップなしだと**黒**になる。
 - `Main.unity` の動画は `_Test/IMG_0016.MOV`（gitignore）。クローン環境では未解決で正常。
-- `track.json` 未配置の警告は正常（FullFrame 据え置き）。
+- `track.json` 未配置の警告は正常（FullFrame 据え置き）。同梱の `track.json` は 1 フレームだけの仮データ。
 - カスタムシェーダを足したら `GraphicsSettings` の Always Included に登録（ビルドで消えるため）。
 - UI Toolkit：横 ScrollView は content-viewport にも `flex-direction:row` が要る。破線枠は非対応。
 

@@ -27,6 +27,7 @@ namespace RewriteReality
             public float[] br;
             public float[] tr;
             public float[] tl;
+            public float hide; // 0=表示（省略時）・1=非表示。見失い区間のフェード（tools/bake-track が書く）
         }
 
         [Serializable]
@@ -93,6 +94,7 @@ namespace RewriteReality
             BottomRight = ToV2(f.br),
             TopRight    = ToV2(f.tr),
             TopLeft     = ToV2(f.tl),
+            Hide        = Mathf.Clamp01(f.hide),
         };
 
         static Vector2 ToV2(float[] a) =>
@@ -104,6 +106,7 @@ namespace RewriteReality
             BottomRight = Vector2.LerpUnclamped(a.BottomRight, b.BottomRight, t),
             TopRight    = Vector2.LerpUnclamped(a.TopRight,    b.TopRight,    t),
             TopLeft     = Vector2.LerpUnclamped(a.TopLeft,     b.TopLeft,     t),
+            Hide        = Mathf.LerpUnclamped(a.Hide, b.Hide, t),
         };
     }
 }
