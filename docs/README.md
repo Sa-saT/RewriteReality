@@ -4,7 +4,7 @@ RewriteReality（リアルタイム・カメラ埋め込み VJ アプリ／Unity
 設計ドキュメント一覧。全体像はまず [`00-overview.md`](00-overview.md)、実装の進め方は
 [`08-roadmap.md`](08-roadmap.md) を参照。プロジェクト方針の最新状況はリポジトリ直下の `CLAUDE.md`。
 
-## 設計ドキュメント（00–12）
+## 設計ドキュメント（00–13）
 
 | ファイル | 内容 |
 |---|---|
@@ -22,6 +22,7 @@ RewriteReality（リアルタイム・カメラ埋め込み VJ アプリ／Unity
 | [10-openframeworks-alternative.md](10-openframeworks-alternative.md) | oF 代替設計（参考） |
 | [11-todo-and-decisions.md](11-todo-and-decisions.md) | 実装タスク（M別）＋確定した選定①〜⑩ |
 | [12-feasibility-audit-2026-06.md](12-feasibility-audit-2026-06.md) | 実現可能性監査（OpenCvSharp / arm64・方式C） |
+| [13-progress-log.md](13-progress-log.md) | 進捗ログ（実装の経緯・検証状況の詳細） |
 
 ## 実装タスク（履歴・完了済み）
 
